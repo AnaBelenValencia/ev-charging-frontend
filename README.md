@@ -1,40 +1,83 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/pages/api-reference/create-next-app).
+# EV Charging Frontend
+
+This is the frontend application for managing electric vehicle charging stations and users. It is built with Next.js and React, styled with Tailwind CSS, and uses `next-auth` for authentication and authorization.
+
+## Tech Stack
+
+- Next.js (App Router)
+- React
+- Tailwind CSS
+- ShadCN UI
+- Chart.js (`react-chartjs-2`)
+- NextAuth (credentials provider)
+- Axios (with interceptor)
+- TypeScript
+
+## Features
+
+- **User authentication** using credentials with session management via `next-auth`
+- **Role-based access control**: only admins can manage users
+- **Station management**: view, create, and toggle the status of stations
+- **Metrics dashboard** with charts and summaries
+- **User management** (admin only)
+- **Filters for station list** by status and capacity
+- Fully **responsive and accessible UI**
 
 ## Getting Started
 
-First, run the development server:
+### 1. Install dependencies
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Environment variables
+Create a .env.local file in the root folder with the following
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+NEXTAUTH_SECRET=your_secret_key
+NEXTAUTH_URL=http://localhost:3001
+API_URL=http://localhost:3000
 
-[API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+Make sure the backend API is running on the port you define in API_URL.
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) instead of React pages.
+### 3. Run the development server
+```bash
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/pages/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Project structure
+/
+├── components/            // Reusable UI components
+│   ├── AddStationDialog.tsx
+│   ├── CreateUserDialog.tsx
+│   ├── DashboardLayout.tsx
+│   ├── MetricsDashboard.tsx
+│   ├── StationList.tsx
+│   ├── UserTable.tsx
+├── lib/
+│   ├── axios.ts           // Axios instance with auth interceptor
+│   └── utils/
+│       └── cn.ts          // Tailwind + clsx className utility
+├── pages/
+│   ├── api/
+│   │   └── auth/[...nextauth].ts   // NextAuth config
+│   ├── index.tsx          // Login page
+│   ├── dashboard.tsx      // Station management page
+│   ├── metrics.tsx        // Metrics dashboard
+│   └── users.tsx          // User management (admin only)
 
-## Learn More
+## Authentication
+Authentication is handled using next-auth with a custom credentials provider. When users sign in, the app sends their credentials to the backend and receives a JWT. This token is used to fetch the authenticated user profile and is stored in the session.
 
-To learn more about Next.js, take a look at the following resources:
+All authenticated requests to the backend include the JWT via an Axios interceptor.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn-pages-router) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/pages/building-your-application/deploying) for more details.
+### Notes
+- The app assumes the backend provides the following endpoints:
+- POST /api/users/login
+- GET /api/users/profile
+- GET /api/users
+- POST /api/users/register
+- GET /api/stations
+- POST /api/stations
+- PATCH /api/stations/:id/status
+- GET /api/metrics
